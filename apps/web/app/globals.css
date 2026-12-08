@@ -989,3 +989,18 @@ html[data-theme="dark"] .sd-page input::placeholder {
   .project-row { display: flex; flex-direction: column; }
   .portal-index-heading, .portal-index-link { padding-inline: 18px; }
 }
+
+/* Brand tokens — shared by public site and internal workspace. */
+:root {
+  --nd-brand: #c55a2a;
+  --nd-brand-action: #a8431c;
+  --nd-brand-hover: #863412;
+  --nd-gold: #f5ae00;
+  --nd-on-dark: #ffac73;
+  --nd-dark-surface: #29231d;
+  --nd-dark-secondary: #342b23;
+  --nd-dark-border: #594b3e;
+  --nd-dark-text: #fff8ed;
+  --nd-dark-muted: #d7c9bb;
+  --nd-radius: 6px;
+}

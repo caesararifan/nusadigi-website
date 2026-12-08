@@ -104,7 +104,7 @@ export function useWorkspaceController() {
   const canAny = (...p: Permission[]) => p.some(can);
   const staff = can("dashboard:operations");
   const engineers = users.filter(
-    (u) => u.active && u.roles.includes("Engineer"),
+    (u) => u.active && u.roles.some((r) => r === "IT Staff" || r === "IT Admin"),
   );
   const owns = (t: Ticket) => t.ownerId === accountId;
   const own = tickets.filter((t) => owns(t) && can("ticket:read:own"));
@@ -543,7 +543,7 @@ export function useWorkspaceController() {
   function saveUser(u: DemoUser) {
     if (
       !can("user:manage") ||
-      u.id === defaultAccounts["Super Admin"] ||
+      u.id === defaultAccounts["IT Admin"] ||
       !u.roles.length ||
       u.roles.some((r) => !roleList.includes(r))
     )
@@ -552,7 +552,7 @@ export function useWorkspaceController() {
     log(u.id, "Akun dan role diperbarui.");
   }
   function savePermissions(r: Role, p: Permission[]) {
-    if (!can("role:manage") || r === "Super Admin") return reject();
+    if (!can("role:manage") || r === "IT Admin") return reject();
     setDemoField("matrix", (prev) => ({ ...prev, [r]: [...new Set(p)] }));
     log(r, "Permission role diperbarui.");
   }

@@ -64,7 +64,7 @@ export function AdminCenter({
   const [name, setName] = useState("");
   const [roles, setRoles] = useState<Role[]>(["Karyawan"]);
   const [active, setActive] = useState(true);
-  const [selectedRole, setSelectedRole] = useState<Role>("IT Manager");
+  const [selectedRole, setSelectedRole] = useState<Role>("IT Staff");
   const [confirm, setConfirm] = useState(false);
   const [notice, setNotice] = useState("");
   function open(u?: DemoUser) {
@@ -167,7 +167,7 @@ export function AdminCenter({
             {notice}
           </p>
           <p className="sd-muted">
-            Akun Super Admin bawaan dilindungi dari perubahan atau deaktivasi
+            Akun IT Admin bawaan dilindungi dari perubahan atau deaktivasi
             dalam prototype.
           </p>
         </div>
@@ -193,9 +193,9 @@ export function AdminCenter({
               {roleDescriptions[selectedRole]} Perubahan langsung berlaku pada
               simulasi role tersebut.
             </p>
-            {selectedRole === "Super Admin" && (
+            {selectedRole === "IT Admin" && (
               <p className="sd-muted">
-                Permission Super Admin dikunci agar akses administrasi tidak
+                Permission IT Admin dikunci agar akses administrasi tidak
                 hilang.
               </p>
             )}
@@ -206,7 +206,7 @@ export function AdminCenter({
                   <label className="sd-permission-row" key={p}>
                     <input
                       type="checkbox"
-                      disabled={selectedRole === "Super Admin"}
+                      disabled={selectedRole === "IT Admin"}
                       checked={selected.includes(p)}
                       onChange={(e) =>
                         onPermissions(
@@ -227,7 +227,7 @@ export function AdminCenter({
             ))}
             <button
               className="sd-secondary"
-              disabled={selectedRole === "Super Admin"}
+              disabled={selectedRole === "IT Admin"}
               onClick={() =>
                 onPermissions(selectedRole, [
                   ...initialPermissions[selectedRole],

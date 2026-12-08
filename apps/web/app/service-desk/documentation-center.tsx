@@ -37,7 +37,7 @@ export function DocsCenter({
   return (
     <section className="sd-section" id="dokumentasi">
       <Heading
-        title="Documentation Center"
+        title="Dokumentasi"
         caption="Panduan penggunaan, catatan perubahan, dan dokumentasi proyek. Dokumen pada prototype ini hanya contoh teks."
       />
       <div className="sd-board-tools">

@@ -45,34 +45,14 @@ export type DemoUser = {
 
 export const initialProjects: Project[] = [
   {
-    id: "PRJ-DEMO-001",
-    name: "NusaQu ERP",
-    owner: "Engineer demo",
-    ownerId: "USR-DEMO-003",
-    description: "Contoh pengembangan ERP modul NusaFeed.",
-    stage: "Dalam pengembangan",
-    progress: 65,
-    next: "Validasi alur procurement",
-  },
-  {
-    id: "PRJ-DEMO-002",
-    name: "Kerja NusaQu",
-    owner: "Engineer demo",
-    ownerId: "USR-DEMO-003",
-    description: "Contoh pemeliharaan sistem kepegawaian.",
-    stage: "Pemeliharaan",
-    progress: 100,
-    next: "Review kebutuhan pengguna",
-  },
-  {
     id: "PRJ-DEMO-003",
     name: "NusaDigi",
-    owner: "Engineer demo",
+    owner: "IT Staff demo",
     ownerId: "USR-DEMO-003",
-    description: "Contoh pengembangan portal teknologi.",
+    description: "Contoh pengembangan portal pelaporan dan dukungan internal.",
     stage: "Dalam pengembangan",
     progress: 40,
-    next: "Review prototype",
+    next: "Review alur pelaporan",
   },
 ];
 export const initialDocuments: Document[] = [
@@ -89,8 +69,8 @@ export const initialDocuments: Document[] = [
   },
   {
     id: "DOC-DEMO-002",
-    title: "Contoh technical overview ERP",
-    project: "NusaQu ERP",
+    title: "Contoh dokumentasi teknis portal",
+    project: "NusaDigi",
     kind: "Dokumentasi teknis",
     version: "0.1",
     access: "Tim internal",
@@ -100,49 +80,10 @@ export const initialDocuments: Document[] = [
   },
 ];
 export const initialUsers: DemoUser[] = [
-  {
-    id: "USR-DEMO-001",
-    name: "Karyawan demo",
-    roles: ["Karyawan"],
-    active: true,
-  },
+  { id: "USR-DEMO-001", name: "Karyawan demo", roles: ["Karyawan"], active: true },
   { id: "USR-DEMO-002", name: "Mitra demo", roles: ["Mitra"], active: true },
-  {
-    id: "USR-DEMO-003",
-    name: "Engineer demo",
-    roles: ["Engineer"],
-    active: true,
-  },
-  {
-    id: "USR-DEMO-004",
-    name: "Super Admin demo",
-    roles: ["Super Admin"],
-    active: true,
-  },
-  {
-    id: "USR-DEMO-005",
-    name: "IT Manager demo",
-    roles: ["IT Manager"],
-    active: true,
-  },
-  {
-    id: "USR-DEMO-006",
-    name: "IT Support demo",
-    roles: ["IT Support"],
-    active: true,
-  },
-  {
-    id: "USR-DEMO-007",
-    name: "Karyawan kedua demo",
-    roles: ["Karyawan"],
-    active: true,
-  },
-  {
-    id: "USR-DEMO-008",
-    name: "Engineer kedua demo",
-    roles: ["Engineer"],
-    active: true,
-  },
+  { id: "USR-DEMO-003", name: "IT Staff demo", roles: ["IT Staff"], active: true },
+  { id: "USR-DEMO-004", name: "IT Admin demo", roles: ["IT Admin"], active: true },
 ];
 export function timeNow() {
   return (

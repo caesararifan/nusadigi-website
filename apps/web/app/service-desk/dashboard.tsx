@@ -37,7 +37,7 @@ export function Dashboard({
   const counts = staff
     ? [
         {
-          label: role === "Engineer" ? "Penugasan aktif saya" : "Tiket aktif",
+          label: "Tiket aktif",
           n: tickets.filter(
             (t) => t.status !== "Closed" && t.status !== "Resolved",
           ).length,
@@ -82,9 +82,9 @@ export function Dashboard({
   const ticketView = staff ? "kanban" : "tiket";
   return (
     <section id="ringkasan" className="sd-section sd-dashboard">
-      <div className="sd-dashboard-heading">
+      <div className="sd-dashboard-heading nd-dashboard-hero">
         <div>
-          <h1>{staff ? "Ringkasan operasional" : "Portal pengguna"}</h1>
+          <span className="nd-dashboard-kicker">NUSADIGI / SERVICE DESK</span><h1>{staff ? "Ringkasan operasional" : "Portal pengguna"}</h1>
           <p>{role} · Pantau pekerjaan dan informasi layanan teknologi.</p>
         </div>
         {canCreate && (
@@ -117,6 +117,7 @@ export function Dashboard({
             </button>
           ))}
       </div>
+      <div className="nd-dashboard-label"><h2>Aktivitas layanan</h2><span>Ringkasan sesi saat ini</span></div>
       <div className="sd-dashboard-grid">
         <section className="sd-panel sd-dashboard-table">
           <div className="sd-panel-heading">
@@ -201,6 +202,7 @@ export function Dashboard({
           })}
         </section>
       </div>
+      <div className="nd-dashboard-label"><h2>Operasional &amp; aktivitas</h2></div>
       <div className="sd-overview-grid">
         <section className="sd-panel">
           <div className="sd-panel-heading">

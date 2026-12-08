@@ -5,7 +5,7 @@ import type { Activity } from "./workspace-model";
 import { Field, Heading, read } from "./form-ui";
 
 const nextStep: Record<Ticket["status"], string> = {
-  Open: "Menunggu pemeriksaan IT Support",
+  Open: "Menunggu pemeriksaan tim IT",
   Assigned: "Menunggu penanganan petugas",
   "In Progress": "Sedang ditangani petugas",
   "Waiting for Information": "Periksa permintaan informasi dari petugas",

@@ -1,23 +1,10 @@
-export const roleList = [
-  "Super Admin",
-  "IT Manager",
-  "IT Support",
-  "Engineer",
-  "Karyawan",
-  "Mitra",
-] as const;
+export const roleList = ["IT Admin", "IT Staff", "Karyawan", "Mitra"] as const;
 export type Role = (typeof roleList)[number];
 export const roleDescriptions: Record<Role, string> = {
-  "Super Admin": "Akun, role, permission, integrasi, dan seluruh operasional.",
-  "IT Manager":
-    "Pengawasan operasional, persetujuan maintenance, publikasi, dan proyek.",
-  "IT Support":
-    "Triase kendala, prioritas, distribusi tiket, dan bantuan pengguna.",
-  Engineer:
-    "Penanganan tiket dan proyek yang ditugaskan, serta dokumentasi teknis.",
+  "IT Admin": "Administrasi, persetujuan, pengawasan, dan penanganan teknis.",
+  "IT Staff": "Penanganan tiket, pengembangan, pemeliharaan, dan dokumentasi.",
   Karyawan: "Pelaporan dan pemantauan tiket milik sendiri.",
-  Mitra:
-    "Akun opsional untuk pelaporan; penerima WhatsApp tidak wajib memiliki akun.",
+  Mitra: "Pelaporan dan pemantauan tiket milik sendiri; akun opsional.",
 };
 export const permissionGroups = [
   {
@@ -28,7 +15,7 @@ export const permissionGroups = [
       ["ticket:read:assigned", "Lihat tiket ditugaskan"],
       ["ticket:read:all", "Lihat semua tiket"],
       ["ticket:status", "Ubah status Kanban"],
-      ["ticket:assign", "Tugaskan engineer"],
+      ["ticket:assign", "Tugaskan PIC IT"],
       ["ticket:priority", "Tentukan prioritas"],
       ["ticket:reply", "Balas tiket"],
       ["ticket:close:own", "Konfirmasi selesai sendiri"],
@@ -92,11 +79,14 @@ const base: Permission[] = [
   "ticket:reply",
   "ticket:close:own",
   "maintenance:read",
-  "project:read",
   "documentation:read",
 ];
 const operations: Permission[] = [
   "ticket:read:all",
+  "ticket:read:assigned",
+  "project:read",
+  "project:manage:all",
+  "project:manage:assigned",
   "ticket:status",
   "ticket:assign",
   "ticket:priority",
@@ -113,39 +103,14 @@ const operations: Permission[] = [
   "blast:prepare",
 ];
 export const initialPermissions: PermissionMatrix = {
-  "Super Admin": [...allPermissions],
-  "IT Manager": [
-    ...base,
-    ...operations,
-    "maintenance:approve",
-    "notification:authorize",
-    "project:manage:all",
-    "documentation:publish",
-    "audit:read",
-    "template:manage",
-    "blast:approve",
-    "blast:dispatch",
-  ],
-  "IT Support": [...base, ...operations],
-  Engineer: [
-    ...base,
-    "ticket:read:assigned",
-    "ticket:status",
-    "maintenance:create",
-    "maintenance:update",
-    "project:manage:assigned",
-    "documentation:read:internal",
-    "documentation:write",
-    "dashboard:operations",
-  ],
+  "IT Admin": [...allPermissions],
+  "IT Staff": [...base, ...operations],
   Karyawan: [...base],
   Mitra: [...base],
 };
 export const defaultAccounts: Record<Role, string> = {
-  "Super Admin": "USR-DEMO-004",
-  "IT Manager": "USR-DEMO-005",
-  "IT Support": "USR-DEMO-006",
-  Engineer: "USR-DEMO-003",
+  "IT Admin": "USR-DEMO-004",
+  "IT Staff": "USR-DEMO-003",
   Karyawan: "USR-DEMO-001",
   Mitra: "USR-DEMO-002",
 };

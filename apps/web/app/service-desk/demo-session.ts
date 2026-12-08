@@ -48,7 +48,7 @@ type Workspace = {
   templates: MessageTemplate[];
   campaigns: Campaign[];
 };
-const key = "nusadigi-review-workspace-v1";
+const key = "nusadigi-review-workspace-v2";
 const initial: Workspace = {
   version: 1,
   session: null,
@@ -115,7 +115,7 @@ function load(): Workspace {
           : data.matrix;
         cached = {
           ...data,
-          matrix: { ...matrix, "Super Admin": [...allPermissions] },
+          matrix: { ...matrix, "IT Admin": [...allPermissions] },
           contacts: Array.isArray(data.contacts)
             ? data.contacts
             : initialContacts,
@@ -175,12 +175,8 @@ export function makeDemoSession(accountId: string, role: Role): DemoSession {
 const aliases: Record<string, string> = {
   "USR-DEMO-001": "karyawan",
   "USR-DEMO-002": "mitra",
-  "USR-DEMO-003": "engineer",
-  "USR-DEMO-004": "superadmin",
-  "USR-DEMO-005": "manager",
-  "USR-DEMO-006": "support",
-  "USR-DEMO-007": "karyawan2",
-  "USR-DEMO-008": "engineer2",
+  "USR-DEMO-003": "itstaff",
+  "USR-DEMO-004": "itadmin",
 };
 export function demoUsername(id: string) {
   return aliases[id] ?? id.toLowerCase();

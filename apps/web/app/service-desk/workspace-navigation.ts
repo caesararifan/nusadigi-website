@@ -5,7 +5,7 @@ export const menu = [
   { id: "ringkasan", label: "Ringkasan" },
   { id: "lapor", label: "Buat laporan" },
   { id: "tiket", label: "Tiket saya" },
-  { id: "kanban", label: "Kanban Board" },
+  { id: "kanban", label: "Kelola tiket" },
   { id: "maintenance", label: "Maintenance" },
   { id: "dokumentasi", label: "Dokumentasi" },
   { id: "proyek", label: "Proyek" },

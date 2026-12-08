@@ -1,172 +1,62 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ThemeControl } from "./theme";
+import "./public-design.css";
 
 const navigation = [
   { label: "Tentang", href: "#profil" },
-  { label: "Proyek", href: "#proyek" },
+  { label: "Layanan", href: "#layanan" },
+  { label: "Sistem pelaporan", href: "#pelaporan" },
   { label: "Dokumentasi", href: "#dokumentasi" },
-  { label: "Maintenance", href: "/service-desk#maintenance" },
 ];
 
-const portalSections = [
-  {
-    title: "Pelaporan kendala",
-    href: "/service-desk#lapor",
-    description: "Laporkan masalah penggunaan sistem.",
-  },
-  {
-    title: "Informasi maintenance",
-    href: "/service-desk#maintenance",
-    description: "Informasi pemeliharaan dan gangguan sistem.",
-  },
-  {
-    title: "Dokumentasi",
-    href: "#dokumentasi",
-    description: "Panduan penggunaan dan referensi proyek.",
-  },
-  {
-    title: "Pengembangan proyek",
-    href: "#proyek",
-    description: "Kenali sistem dan arah pengembangannya.",
-  },
-];
+const services = [
+  { title: "Pengembangan sistem", description: "Pengembangan dan integrasi perangkat lunak berdasarkan kebutuhan operasional.", icon: "development" },
+  { title: "Pemeliharaan sistem", description: "Pemeliharaan aplikasi dan tindak lanjut terhadap gangguan layanan.", icon: "maintenance" },
+  { title: "Dukungan pengguna", description: "Penanganan kendala penggunaan sistem melalui portal pelaporan internal.", icon: "support" },
+  { title: "Dokumentasi", description: "Panduan penggunaan, referensi teknis, dan informasi pembaruan sistem.", icon: "documentation" },
+] as const;
 
-const ecosystemUnits = [
-  {
-    name: "Nusa Farm",
-    src: "/images/ecosystem/nusa-farm.png",
-    width: 782,
-    height: 270,
-  },
-  {
-    name: "Nusa Feed",
-    src: "/images/ecosystem/nusa-feed.png",
-    width: 813,
-    height: 270,
-  },
-  {
-    name: "Nusa Waste",
-    src: "/images/ecosystem/nusa-waste.png",
-    width: 894,
-    height: 270,
-  },
-  {
-    name: "Nusa Hub",
-    src: "/images/ecosystem/nusa-hub.png",
-    width: 4501,
-    height: 1160,
-  },
-  {
-    name: "Nusa Research",
-    src: "/images/ecosystem/nusa-research.png",
-    width: 4501,
-    height: 1291,
-  },
-  {
-    name: "Nusa Academy",
-    src: "/images/ecosystem/nusa-academy.png",
-    width: 2164,
-    height: 511,
-  },
-  {
-    name: "Nusa Meat",
-    src: "/images/ecosystem/nusa-meat.png",
-    width: 854,
-    height: 270,
-  },
-  {
-    name: "Nusa Rich",
-    src: "/images/ecosystem/nusa-rich.png",
-    width: 1648,
-    height: 494,
-  },
-];
+type ServiceIconName = (typeof services)[number]["icon"];
 
-const projects = [
-  {
-    name: "NusaQu ERP",
-    type: "Enterprise Resource Planning",
-    description:
-      "Digitalisasi proses operasional NusaQu, dengan modul NusaFeed sebagai bagian awal pengembangan.",
-    focus: "Pengadaan dan operasional NusaFeed",
-    stage: "Pengembangan bertahap",
-  },
-  {
-    name: "Kerja NusaQu",
-    type: "Sistem kepegawaian",
-    description:
-      "Sistem internal untuk menunjang administrasi kepegawaian dan aktivitas kerja.",
-    focus: "Pemeliharaan aplikasi",
-    stage: "Sistem yang sudah tersedia",
-  },
-  {
-    name: "NusaDigi",
-    type: "Portal informasi teknologi",
-    description:
-      "Website identitas divisi teknologi yang disiapkan menjadi pusat informasi, dokumentasi, dan dukungan sistem.",
-    focus: "Branding dan fondasi portal",
-    stage: "Dalam pengembangan",
-  },
-];
+function ServiceIcon({ name }: { name: ServiceIconName }) {
+  const paths = {
+    development: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M9 12l-2 2 2 2m6-4 2 2-2 2"/></>,
+    maintenance: <><path d="M20 11a8 8 0 1 1-3-5.8L20 8M20 3v5h-5"/><path d="M8 12h3l2-3 2 5h2"/></>,
+    support: <><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8m-8 3h5"/></>,
+    documentation: <><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></>,
+  };
+  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+}
+
+function Arrow() {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>;
+}
 
 function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link className="brand" href="#beranda" aria-label="NusaDigi, beranda">
-      <Image
-        src={
-          light
-            ? "/images/nusadigi-brand-light.svg"
-            : "/images/nusadigi-brand.svg"
-        }
-        alt="NusaDigi"
-        width={350}
-        height={104}
-        className={"brand-logo" + (light ? "" : " brand-theme-light")}
-        priority={!light}
-      />
-      {!light && (
-        <Image
-          src="/images/nusadigi-brand-light.svg"
-          alt=""
-          width={350}
-          height={104}
-          className="brand-logo brand-theme-dark"
-        />
-      )}
+      <Image src={light ? "/images/nusadigi-brand-light.svg" : "/images/nusadigi-brand.svg"} alt="NusaDigi" width={350} height={104} className={"brand-logo" + (light ? "" : " brand-theme-light")} priority={!light}/>
+      {!light && <Image src="/images/nusadigi-brand-light.svg" alt="" width={350} height={104} className="brand-logo brand-theme-dark"/>}
     </Link>
   );
 }
 
 function Header() {
   return (
-    <header className="site-header">
+    <header className="site-header nd-header">
       <div className="container header-inner">
-        <Brand />
+        <Brand/>
         <nav className="desktop-nav" aria-label="Navigasi utama">
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
+          {navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
         </nav>
-        <Link className="header-action" href="/service-desk#lapor">
-          Bantuan sistem
-        </Link>
-        <ThemeControl />
+        <ThemeControl/>
+        <Link className="nd-button nd-primary nd-header-cta" href="/service-desk#login">Masuk portal <Arrow/></Link>
         <details className="mobile-nav">
-          <summary aria-label="Menu navigasi">
-            <span />
-            <span />
-            <span />
-          </summary>
+          <summary aria-label="Menu navigasi"><span/><span/><span/></summary>
           <nav aria-label="Navigasi mobile">
-            {navigation.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-            <Link href="/service-desk#lapor">Bantuan sistem</Link>
+            {navigation.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+            <Link href="/service-desk#login">Masuk portal</Link>
           </nav>
         </details>
       </div>
@@ -176,199 +66,104 @@ function Header() {
 
 function Hero() {
   return (
-    <section className="hero" id="beranda">
+    <section className="nd-hero" id="beranda">
       <div className="container">
-        <div className="hero-layout">
-          <div className="hero-copy">
-            <span className="eyebrow">
-              Technology &amp; Digital Engineering
-            </span>
-            <h1>
-              Teknologi untuk <span>ekosistem NusaQu.</span>
-            </h1>
-            <p>
-              NusaDigi mengembangkan dan memelihara sistem digital untuk
-              mendukung kegiatan operasional NusaQu. Kenali proyek, dokumentasi,
-              dan arah pengembangan teknologi kami.
-            </p>
-            <div className="hero-actions">
-              <Link className="button-primary" href="#proyek">
-                Jelajahi proyek
-              </Link>
-              <Link className="text-link" href="#profil">
-                Tentang NusaDigi
-              </Link>
+        <div className="nd-hero-grid">
+          <div className="nd-hero-copy">
+            <span className="nd-eyebrow">Technology &amp; Digital Engineering</span>
+            <h1>Dukungan teknologi<br className="nd-desktop-break"/> untuk <em>operasional.</em></h1>
+            <p>NusaDigi mengembangkan, memelihara, dan mendukung sistem digital di lingkungan NusaQu.</p>
+            <div className="nd-actions">
+              <Link className="nd-button nd-primary" href="/service-desk#lapor">Buat laporan <Arrow/></Link>
+              <Link className="nd-button nd-outline" href="#profil">Tentang NusaDigi</Link>
             </div>
           </div>
-          <aside className="portal-index" aria-label="Informasi teknologi">
-            <div className="portal-index-heading">
-              <h2>Layanan internal</h2>
-              <Link className="text-link" href="/service-desk#login">
-                Masuk ke Service Desk
-              </Link>
-            </div>
-            {portalSections.map((item) => (
-              <Link
-                className="portal-index-link"
-                href={item.href}
-                key={item.href}
-              >
-                <div>
-                  <strong>{item.title}</strong>
-                  <p>{item.description}</p>
-                </div>
-              </Link>
-            ))}
+          <aside className="nd-identity" aria-label="Identitas NusaDigi">
+            <div className="nd-identity-heading"><span>Divisi teknologi</span><span className="nd-identity-rule"/></div>
+            <Image src="/images/nusadigi-brand.svg" alt="NusaDigi" width={350} height={104} className="nd-identity-logo brand-theme-light"/>
+            <Image src="/images/nusadigi-brand-light.svg" alt="" width={350} height={104} className="nd-identity-logo brand-theme-dark"/>
+            <p>Technology &amp;<br/>Digital Engineering</p>
+            <div className="nd-identity-parent"><span>Bagian dari ekosistem</span><Image src="/images/nusaqu-logo.png" alt="NusaQu" width={200} height={60} className="parent-logo"/></div>
           </aside>
         </div>
-        <div className="hero-affiliation">
-          <span>Bagian dari ekosistem</span>
-          <Image
-            src="/images/nusaqu-logo.png"
-            alt="NusaQu"
-            width={200}
-            height={60}
-            className="parent-logo"
-          />
-          <span className="affiliation-note">
-            Pengembangan sistem · Pemeliharaan · Dokumentasi
-          </span>
+        <div className="nd-quick-access" aria-label="Akses cepat">
+          <strong>Akses cepat</strong>
+          <Link href="/service-desk#tiket">Pantau laporan <Arrow/></Link>
+          <Link href="/service-desk#maintenance">Informasi maintenance <Arrow/></Link>
+          <Link href="/service-desk#dokumentasi">Panduan pengguna <Arrow/></Link>
         </div>
       </div>
     </section>
   );
 }
 
-function Projects() {
+function About() {
   return (
-    <section className="section projects" id="proyek">
+    <section className="nd-section nd-about" id="profil">
+      <div className="container nd-about-grid">
+        <div><span className="nd-eyebrow">Tentang kami</span><h2>Mengenal NusaDigi.</h2></div>
+        <div className="nd-about-copy">
+          <p>NusaDigi merupakan divisi Technology &amp; Digital Engineering dalam ekosistem NusaQu. Kami berfokus pada pengembangan perangkat lunak, integrasi sistem, serta pemeliharaan teknologi untuk mendukung kebutuhan operasional.</p>
+          <p>Melalui portal ini, pengguna dapat mengakses layanan dukungan, menyampaikan kendala, dan memperoleh informasi terkait penggunaan sistem.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Services() {
+  return (
+    <section className="nd-section nd-services" id="layanan">
       <div className="container">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">Pengembangan teknologi</span>
-            <h2>Proyek dan sistem.</h2>
-          </div>
-          <p>
-            Kenali sistem yang sudah tersedia dan pekerjaan yang sedang
-            dikembangkan dalam ekosistem NusaQu.
-          </p>
+        <div className="nd-section-heading"><div><span className="nd-eyebrow">Layanan kami</span><h2>Ruang lingkup layanan.</h2></div><p>Pengembangan dan dukungan teknologi untuk kebutuhan internal.</p></div>
+        <div className="nd-service-grid">
+          {services.map(service => <article key={service.icon} className="nd-service"><div className="nd-service-icon"><ServiceIcon name={service.icon}/></div><h3>{service.title}</h3><p>{service.description}</p></article>)}
         </div>
-        <div className="project-list">
-          {projects.map((project) => (
-            <article className="project-row" key={project.name}>
-              <div className="project-name">
-                <span className="project-type">{project.type}</span>
-                <h3>{project.name}</h3>
-              </div>
-              <div className="project-description">
-                <p>{project.description}</p>
-                <span>{project.focus}</span>
-              </div>
-              <div className="project-stage">
-                <span>{project.stage}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p className="section-note">
-          Ringkasan proyek ini bukan pemantauan status layanan secara langsung.
-        </p>
-        <Link className="text-link" href="/service-desk#proyek">
-          Buka daftar proyek
-        </Link>
       </div>
     </section>
   );
 }
 
-function Information() {
+function Reporting() {
   return (
-    <section className="section information">
+    <section className="nd-section nd-reporting" id="pelaporan">
       <div className="container">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">Informasi dan dukungan</span>
-            <h2>Bantuan penggunaan sistem</h2>
+        <div className="nd-report-panel">
+          <div className="nd-report-copy">
+            <span className="nd-eyebrow">Portal internal / Service Desk</span>
+            <h2>Sistem pelaporan<br/>internal.</h2>
+            <p>Sampaikan kendala penggunaan sistem dan pantau tindak lanjutnya melalui satu portal NusaDigi.</p>
+            <div className="nd-actions">
+              <Link className="nd-button nd-primary" href="/service-desk#lapor">Buat laporan <Arrow/></Link>
+              <Link className="nd-button nd-outline" href="/service-desk#login">Masuk portal</Link>
+            </div>
+            <p className="nd-demo-note">Portal masih dalam tahap simulasi. Gunakan data contoh.</p>
           </div>
-          <p>
-            Pilih layanan untuk membuka Service Desk. Selama simulasi, gunakan data contoh.
-          </p>
-        </div>
-        <div className="information-grid">
-          <article className="information-item" id="maintenance">
-            <h3>Informasi pemeliharaan</h3>
-            <p>
-              Ruang untuk pengumuman jadwal pemeliharaan, gangguan layanan, dan
-              pembaruan sistem.
-            </p>
-            <div className="availability">
-              <Link className="text-link" href="/service-desk#maintenance">
-                Lihat jadwal pemeliharaan
-              </Link>
-            </div>
-          </article>
-          <article className="information-item" id="dokumentasi">
-            <h3>Pusat dokumentasi</h3>
-            <p>
-              Referensi untuk pengguna sistem dan tim pengembang, termasuk
-              panduan dan catatan perubahan.
-            </p>
-            <div className="availability">
-              <Link className="text-link" href="/service-desk#dokumentasi">
-                Buka panduan
-              </Link>
-            </div>
-          </article>
-          <article className="information-item" id="bantuan">
-            <h3>Pelaporan kendala</h3>
-            <p>
-              Ruang untuk menyampaikan kendala aplikasi, melacak tindak lanjut,
-              dan berkomunikasi dengan tim teknologi.
-            </p>
-            <div className="availability">
-              <Link className="text-link" href="/service-desk#lapor">
-                Buat laporan simulasi
-              </Link>
-            </div>
-          </article>
+          <div className="nd-report-flow">
+            <h3>Cara menggunakan portal</h3>
+            {[
+              ["01", "Masuk ke portal", "Gunakan akun sesuai hak akses Anda."],
+              ["02", "Sampaikan kendala", "Isi informasi dan detail kendala yang dialami."],
+              ["03", "Pantau tindak lanjut", "Lihat status dan pembaruan melalui daftar tiket."],
+            ].map(([number, title, description]) => <div className="nd-flow-step" key={number}><span>{number}</span><div><h4>{title}</h4><p>{description}</p></div></div>)}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Profile() {
+function Resources() {
   return (
-    <section className="section profile" id="profil">
-      <div className="container profile-layout">
-        <div>
-          <span className="eyebrow">Tentang NusaDigi</span>
-          <h2>Membangun teknologi dari kebutuhan operasional.</h2>
-          <p>
-            NusaDigi merupakan divisi teknologi dan rekayasa digital dalam
-            ekosistem NusaQu. Fokusnya meliputi pengembangan perangkat lunak,
-            integrasi sistem, dan pemeliharaan teknologi untuk mendukung proses
-            bisnis.
-          </p>
-          <p>
-            Website ini menjadi fondasi identitas dan akses informasi teknologi
-            yang akan dikembangkan secara bertahap.
-          </p>
-        </div>
-        <div className="ecosystem" id="ekosistem">
-          <span className="eyebrow">Ekosistem NusaQu</span>
-          <div className="ecosystem-units">
-            {ecosystemUnits.map((unit) => (
-              <div className="ecosystem-unit" key={unit.name}>
-                <Image
-                  src={unit.src}
-                  width={unit.width}
-                  height={unit.height}
-                  alt={unit.name}
-                />
-              </div>
-            ))}
-          </div>
+    <section className="nd-section nd-resources" id="dokumentasi">
+      <div className="container nd-resources-grid">
+        <div><span className="nd-eyebrow">Informasi &amp; panduan</span><h2>Referensi pengguna.</h2><p>Informasi untuk membantu penggunaan layanan dan sistem internal.</p></div>
+        <div className="nd-resource-list">
+          {[
+            { title: "Dokumentasi & panduan", text: "Referensi penggunaan dan informasi sistem.", href: "/service-desk#dokumentasi" },
+            { title: "Informasi maintenance", text: "Jadwal pemeliharaan dan pengumuman layanan.", href: "/service-desk#maintenance" },
+            { title: "Bantuan penggunaan sistem", text: "Sampaikan kendala melalui portal pelaporan.", href: "/service-desk#lapor" },
+          ].map(item => <Link href={item.href} key={item.href}><div><h3>{item.title}</h3><p>{item.text}</p></div><Arrow/></Link>)}
         </div>
       </div>
     </section>
@@ -377,48 +172,19 @@ function Profile() {
 
 function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container footer-main">
-        <div className="footer-brand">
-          <Brand light />
-          <p>
-            Technology &amp; Digital Engineering
-            <br />
-            Bagian dari ekosistem NusaQu.
-          </p>
+    <footer className="nd-footer">
+      <div className="container">
+        <div className="nd-footer-main">
+          <div><Brand light/><p>Technology &amp; Digital Engineering<br/>Bagian dari ekosistem NusaQu.</p></div>
+          <div><strong>Perusahaan</strong><Link href="#profil">Tentang NusaDigi</Link><Link href="#layanan">Layanan</Link></div>
+          <div><strong>Dukungan</strong><Link href="#pelaporan">Sistem pelaporan</Link><Link href="#dokumentasi">Dokumentasi</Link><Link href="/service-desk#maintenance">Maintenance</Link></div>
         </div>
-        <div className="footer-links">
-          <strong>Informasi</strong>
-          <Link href="#profil">Tentang NusaDigi</Link>
-          <Link href="#proyek">Proyek dan sistem</Link>
-          <Link href="#ekosistem">Ekosistem</Link>
-        </div>
-        <div className="footer-links">
-          <strong>Dukungan sistem</strong>
-          <Link href="/service-desk#maintenance">Maintenance</Link>
-          <Link href="#dokumentasi">Dokumentasi</Link>
-          <Link href="/service-desk#lapor">Pelaporan kendala</Link>
-        </div>
-      </div>
-      <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} NusaDigi.</span>
-        <Link href="#beranda">Kembali ke atas</Link>
+        <div className="nd-footer-end"><span>© {new Date().getFullYear()} NusaDigi.</span><Link href="#beranda">Kembali ke atas ↑</Link></div>
       </div>
     </footer>
   );
 }
 
 export default function HomePage() {
-  return (
-    <>
-      <Header />
-      <main>
-        <Hero />
-        <Projects />
-        <Information />
-        <Profile />
-      </main>
-      <Footer />
-    </>
-  );
+  return <div className="nd-public"><Header/><main><Hero/><About/><Services/><Reporting/><Resources/></main><Footer/></div>;
 }

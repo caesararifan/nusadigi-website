@@ -77,7 +77,7 @@ export function Kanban({
           <h2>Kanban Board</h2>
         </div>
         <p>
-          Simulasi tampilan engineer. Seret tiket ke kolom lain atau ubah status
+          Kelola antrean dan penugasan tiket. Seret tiket ke kolom lain atau ubah status
           dari detail tiket.
         </p>
       </div>
@@ -348,7 +348,7 @@ export function Kanban({
                   <Options values={priorities} />
                 </select>
               </Field>
-              <Field label="PIC / Engineer">
+              <Field label="PIC / Tim IT">
                 <select
                   disabled={!canAssign}
                   value={ticket.assigneeId}

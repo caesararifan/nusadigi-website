@@ -119,11 +119,11 @@ export function WorkspaceIcon({ name }: { name: string }) {
 }
 const groups = [
   {
-    label: "Workspace",
+    label: "Pelaporan",
     ids: ["ringkasan", "lapor", "tiket", "kanban", "maintenance"],
   },
   { label: "Komunikasi", ids: ["kontak", "blast", "template", "notifikasi"] },
-  { label: "Engineering", ids: ["proyek", "dokumentasi"] },
+  { label: "Pengembangan", ids: ["proyek", "dokumentasi"] },
   { label: "Administrasi", ids: ["admin", "integrasi", "audit"] },
 ];
 export function WorkspaceShell({
@@ -183,7 +183,7 @@ export function WorkspaceShell({
   return (
     <div
       data-theme={theme}
-      className={"sd-console" + (collapsed ? " is-collapsed" : "")}
+      className={"sd-console nd-workspace" + (collapsed ? " is-collapsed" : "")}
     >
       <button
         type="button"
@@ -230,11 +230,8 @@ export function WorkspaceShell({
           </button>
         </div>
         <div className="sd-console-space">
-          <span className="sd-space-mark">N</span>
-          <div>
-            <strong>NusaDigi</strong>
-            <small>Technology Operations</small>
-          </div>
+          <span className="sd-space-mark" aria-hidden="true"><WorkspaceIcon name="ringkasan"/></span>
+          <div><strong>Service Desk</strong><small>Portal internal</small></div>
         </div>
         <nav aria-label="Menu workspace" className="sd-console-nav">
           {groups.map((g) => {
@@ -325,15 +322,11 @@ export function WorkspaceShell({
             >
               <WorkspaceIcon name="menu" />
             </button>
-            <span>Service Desk</span>
-            <span className="sd-crumb-sep">/</span>
-            <strong>
-              {pageLabel}
-            </strong>
+            <div className="nd-workspace-location"><small>{groups.find(g => g.ids.includes(view))?.label ?? "Workspace"}</small><strong>{pageLabel}</strong></div>
           </div>
           <div className="sd-top-account">
             <span className="sd-top-demo">
-              <i /> Mode review
+              <i /> Mode demo
             </span>
             <Link href="/">Website</Link>
             <ThemeControl />
@@ -343,7 +336,7 @@ export function WorkspaceShell({
           </div>
         </header>
         <main className="sd-console-main">
-          <details className="sd-review-note">
+          <div className="nd-workspace-notice"><details className="sd-review-note">
             <summary>Prototype · {permissions} permission aktif</summary>
             <p>
               Simulasi frontend. Sesi dan data demo berada di tab browser ini.
@@ -351,7 +344,7 @@ export function WorkspaceShell({
               nyata. Gunakan data fiktif saja.
             </p>
           </details>
-          {notice}
+          {notice}</div>
           <div className="sd-workspace-content">{children}</div>
         </main>
         <footer className="sd-console-footer">

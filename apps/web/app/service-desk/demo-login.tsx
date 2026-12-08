@@ -27,21 +27,19 @@ export function DemoLogin({
     }
   }
   return (
-    <main className="container sd-main sd-auth-main">
+    <main className="sd-main sd-auth-main nd-auth">
       <div className="sd-auth-layout">
         <div className="sd-auth-brand">
-          <span className="eyebrow">NusaDigi / Service Desk</span>
-          <h1>Pusat bantuan NusaDigi</h1>
+          <div className="nd-auth-index">NUSADIGI / TECHNOLOGY OPERATIONS</div>
+          <h1>Portal pelaporan<br/>NusaDigi.</h1>
           <p>
             Masuk untuk melaporkan kendala, memantau tiket, dan mengakses
             informasi sesuai tanggung jawab Anda.
           </p>
-          <Link className="text-link" href="/">
-            Kembali ke website NusaDigi
-          </Link>
+          <div className="nd-auth-links"><span>Pelaporan · Tiket · Maintenance</span><Link className="text-link" href="/">Website NusaDigi ↗</Link></div>
         </div>
-        <div className="sd-auth-card">
-          <span className="eyebrow">Akses workspace</span>
+        <div className="nd-auth-form-area"><div className="sd-auth-card">
+          <span className="eyebrow">SERVICE DESK / AKSES INTERNAL</span>
           <h2>Masuk ke Service Desk</h2>
           <p className="sd-muted">
             Gunakan akun simulasi yang tersedia untuk review.
@@ -143,7 +141,7 @@ export function DemoLogin({
             Prototype frontend. Jangan gunakan kredensial atau data pribadi
             asli. Tidak terhubung ke server autentikasi.
           </p>
-        </div>
+        </div></div>
       </div>
     </main>
   );

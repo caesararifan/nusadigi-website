@@ -1,9 +1,9 @@
 import { createDemoId, type Maintenance } from "./model";
 
 export const contactSystems = [
-  "NusaQu ERP",
-  "Kerja NusaQu",
   "NusaDigi",
+  "Aplikasi internal",
+  "Infrastruktur TI",
 ] as const;
 export type ContactType = "Karyawan" | "Mitra";
 export type Contact = {
@@ -49,7 +49,7 @@ export const initialContacts: Contact[] = [
     phone: "+620000000001",
     type: "Mitra",
     organization: "Mitra demo A",
-    systems: ["NusaQu ERP"],
+    systems: ["NusaDigi"],
     consent: true,
     active: true,
   },
@@ -59,7 +59,7 @@ export const initialContacts: Contact[] = [
     phone: "+620000000002",
     type: "Mitra",
     organization: "Mitra demo B",
-    systems: ["NusaQu ERP", "Kerja NusaQu"],
+    systems: ["NusaDigi", "Aplikasi internal"],
     consent: true,
     active: true,
   },
@@ -69,7 +69,7 @@ export const initialContacts: Contact[] = [
     phone: "+620000000003",
     type: "Mitra",
     organization: "Mitra demo C",
-    systems: ["NusaQu ERP"],
+    systems: ["NusaDigi"],
     consent: false,
     active: true,
   },
@@ -79,7 +79,7 @@ export const initialContacts: Contact[] = [
     phone: "+620000000004",
     type: "Karyawan",
     organization: "NusaFeed",
-    systems: ["NusaQu ERP"],
+    systems: ["NusaDigi"],
     consent: true,
     active: true,
   },
@@ -89,7 +89,7 @@ export const initialContacts: Contact[] = [
     phone: "+620000000005",
     type: "Mitra",
     organization: "Mitra demo D",
-    systems: ["NusaQu ERP"],
+    systems: ["NusaDigi"],
     consent: true,
     active: false,
   },
@@ -99,7 +99,7 @@ export const initialContacts: Contact[] = [
     phone: "+620000000006",
     type: "Mitra",
     organization: "Mitra demo E",
-    systems: ["Kerja NusaQu"],
+    systems: ["Aplikasi internal"],
     consent: true,
     active: true,
   },

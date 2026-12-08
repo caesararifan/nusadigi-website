@@ -71,7 +71,7 @@ export function ReportForm({
       !read(d, "description") ||
       !read(d, "reporter") ||
       !read(d, "unit") ||
-      (system === systems[3] && !read(d, "otherSystem"))
+      (system === systems[systems.length - 1] && !read(d, "otherSystem"))
     ) {
       setError("Lengkapi seluruh informasi wajib.");
       return;
@@ -82,7 +82,7 @@ export function ReportForm({
       ownerId: account.id,
       assigneeId: "",
       title: read(d, "title"),
-      system: system === systems[3] ? read(d, "otherSystem") : system,
+      system: system === systems[systems.length - 1] ? read(d, "otherSystem") : system,
       category: read(d, "category"),
       impact: read(d, "impact"),
       status: "Open",
@@ -210,7 +210,7 @@ export function ReportForm({
                 <Options values={systems} />
               </select>
             </Field>
-            {system === systems[3] && (
+            {system === systems[systems.length - 1] && (
               <Field label="Nama aplikasi *">
                 <input name="otherSystem" required maxLength={100} />
               </Field>
@@ -219,7 +219,7 @@ export function ReportForm({
               <input
                 name="module"
                 maxLength={100}
-                placeholder="Contoh: Purchase Order"
+                placeholder="Contoh: Pelaporan kendala"
               />
             </Field>
             <Field label="Kategori *">

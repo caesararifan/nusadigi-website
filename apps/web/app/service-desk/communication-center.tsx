@@ -707,7 +707,7 @@ export function BlastCenter({
           </div>
           {item.state === "Disetujui" && !enabled && (
             <p className="sd-muted">
-              Super Admin perlu mengaktifkan simulasi di menu Integrasi terlebih
+              IT Admin perlu mengaktifkan simulasi di menu Integrasi terlebih
               dahulu.
             </p>
           )}
