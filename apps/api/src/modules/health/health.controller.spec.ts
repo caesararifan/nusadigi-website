@@ -1,10 +1,11 @@
 import { HealthController } from './health.controller.js';
+import { HealthService } from './health.service.js';
 
 describe('HealthController', () => {
   let controller: HealthController;
 
   beforeEach(() => {
-    controller = new HealthController();
+    controller = new HealthController(new HealthService());
   });
 
   it('should be defined', () => {

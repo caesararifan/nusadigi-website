@@ -67,7 +67,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
       ...(request.requestId ? { requestId: request.requestId } : {}),
 
-      path: request.path,
+      path: request.originalUrl.split('?')[0] ?? request.path,
       timestamp: new Date().toISOString(),
     };
 
@@ -108,7 +108,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
-    // Handle application and domain-specific errors.
+    // Preserve application and domain-specific errors.
     if (exception instanceof ApplicationError) {
       return {
         code: exception.code,
@@ -116,6 +116,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
+    // Prevent query string exposure in generic 404 responses.
+    if (statusCode === Number(HttpStatus.NOT_FOUND)) {
+      return {
+        code: 'NOT_FOUND',
+        message: 'Resource not found',
+      };
+    }
+
+    // Handle unexpected non-HTTP exceptions.
     if (!(exception instanceof HttpException)) {
       return {
         code: 'INTERNAL_SERVER_ERROR',
@@ -125,6 +134,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     const payload = exception.getResponse();
 
+    // Handle string-based HTTP exceptions.
     if (typeof payload === 'string') {
       return {
         code: defaultCode,
@@ -132,6 +142,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
+    // Handle unsupported exception payloads.
     if (!this.isRecord(payload)) {
       return {
         code: defaultCode,
@@ -139,6 +150,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
+    // Validate custom error codes.
     const code =
       typeof payload.code === 'string' &&
       /^[A-Z][A-Z0-9_]{0,99}$/.test(payload.code)
@@ -162,11 +174,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
+    // Preserve structured validation errors.
     const errors = this.getValidationErrors(payload.errors);
 
     return {
       code,
-
       message: typeof message === 'string' ? message : 'Request failed',
 
       ...(errors.length > 0 ? { errors } : {}),
