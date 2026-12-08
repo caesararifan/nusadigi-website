@@ -1,0 +1,38 @@
+{
+  "name": "nusadigi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NusaDigi Technology & Digital Engineering Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {
+    "@nestjs/cli@12.0.15": {
+      "minimatch": "11.0.10"
+    },
+    "@prisma/config@7.10.1": {
+      "effect": "3.22.6"
+    }
+  },
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@nusadigi/web",
+    "dev:api": "npm run start:dev --workspace=@nusadigi/api",
+    "build:web": "npm run build --workspace=@nusadigi/web",
+    "build:api": "npm run build --workspace=@nusadigi/api",
+    "lint:web": "npm run lint --workspace=@nusadigi/web",
+    "lint:api": "npm run lint --workspace=@nusadigi/api",
+    "typecheck:web": "npm run typecheck --workspace=@nusadigi/web",
+    "typecheck:api": "npm run typecheck --workspace=@nusadigi/api",
+    "start:web": "npm run start --workspace=@nusadigi/web",
+    "start:api": "npm run start:prod --workspace=@nusadigi/api",
+    "test:api": "npm run test --workspace=@nusadigi/api",
+    "build": "npm run build:web && npm run build:api",
+    "lint": "npm run lint:web && npm run lint:api",
+    "typecheck": "npm run typecheck:web && npm run typecheck:api"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  }
+}

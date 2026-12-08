@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+.next/
+out/
+build/
+dist/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Testing
+coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Application logs
+logs/
+*.log
+
+# Prisma generated client
+apps/api/src/generated/prisma/
+
+# Local temporary files
+tmp/
+temp/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+
+# Package manager logs
+npm-debug.log*
+# Local AI development tools
+.agents/
+.claude/
+.windsurf/
