@@ -9,3 +9,899 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ==================================================
+// ENUMS
+// ==================================================
+
+enum TicketStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  WAITING_FOR_INFORMATION
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  UNREVIEWED
+  P1
+  P2
+  P3
+  P4
+  P5
+}
+
+enum TicketImpact {
+  SINGLE_USER
+  MULTIPLE_USERS
+  BUSINESS_UNIT_DISRUPTED
+  SYSTEM_UNAVAILABLE
+}
+
+enum ReporterType {
+  EMPLOYEE
+  PARTNER
+}
+
+enum MaintenanceStatus {
+  DRAFT
+  PENDING_APPROVAL
+  SCHEDULED
+  IN_PROGRESS
+  VERIFYING
+  COMPLETED
+  CANCELLED
+}
+
+enum MaintenanceType {
+  PREVENTIVE
+  CORRECTIVE
+  SYSTEM_UPDATE
+  EMERGENCY
+}
+
+enum MaintenanceAudience {
+  EMPLOYEES
+  PARTNERS
+  ALL
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
+enum ProjectStatus {
+  PLANNED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum DocumentType {
+  USER_GUIDE
+  TECHNICAL_DOCUMENTATION
+  SOP
+  CHANGELOG
+  TROUBLESHOOTING
+}
+
+enum DocumentVisibility {
+  ALL_USERS
+  IT_ONLY
+}
+
+enum DocumentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ContactType {
+  EMPLOYEE
+  PARTNER
+}
+
+enum BroadcastStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PROCESSING
+  COMPLETED
+  PARTIALLY_FAILED
+  FAILED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  PENDING
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  SKIPPED
+}
+
+enum NotificationType {
+  TICKET_CREATED
+  TICKET_ASSIGNED
+  TICKET_UPDATED
+  TICKET_REPLY
+  TICKET_RESOLVED
+  TICKET_CLOSED
+  MAINTENANCE_SCHEDULED
+  MAINTENANCE_UPDATED
+  MAINTENANCE_COMPLETED
+  SYSTEM_ANNOUNCEMENT
+}
+
+// ==================================================
+// IDENTITY & ACCESS MANAGEMENT
+// ==================================================
+
+model User {
+  id               String    @id @default(uuid()) @db.Uuid
+  name             String    @db.VarChar(150)
+  username         String    @unique @db.VarChar(50)
+  email            String    @unique @db.VarChar(254)
+  passwordHash     String    @map("password_hash")
+  phoneNumber      String?   @map("phone_number") @db.VarChar(20)
+  employeeNumber   String?   @unique @map("employee_number") @db.VarChar(50)
+  organizationName String?   @map("organization_name") @db.VarChar(150)
+  isActive         Boolean   @default(true) @map("is_active")
+  lastLoginAt      DateTime? @map("last_login_at") @db.Timestamptz(3)
+
+  roleId         String  @map("role_id") @db.Uuid
+  businessUnitId String? @map("business_unit_id") @db.Uuid
+
+  role         Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  businessUnit BusinessUnit? @relation(fields: [businessUnitId], references: [id], onDelete: Restrict)
+
+  sessions Session[]
+
+  reportedTickets Ticket[] @relation("TicketReporter")
+  assignedTickets Ticket[] @relation("TicketAssignee")
+
+  previousAssignments TicketAssignment[] @relation("PreviousAssignee")
+  receivedAssignments TicketAssignment[] @relation("NewAssignee")
+  createdAssignments  TicketAssignment[] @relation("AssignmentActor")
+
+  ticketReplies        TicketReply[]
+  ticketStatusChanges  TicketStatusHistory[]
+  uploadedAttachments  TicketAttachment[]
+
+  createdMaintenances  MaintenanceSchedule[] @relation("MaintenanceCreator")
+  assignedMaintenances MaintenanceSchedule[] @relation("MaintenanceAssignee")
+  maintenanceApprovals MaintenanceApproval[]
+  maintenanceChanges   MaintenanceStatusHistory[]
+
+  ownedProjects  Project[]
+  projectUpdates ProjectUpdate[]
+
+  createdDocuments   Document[]
+  documentVersions   DocumentVersion[] @relation("DocumentVersionCreator")
+  publishedVersions  DocumentVersion[] @relation("DocumentVersionPublisher")
+
+  contact Contact?
+
+  createdTemplates MessageTemplate[]
+
+  createdCampaigns  BroadcastCampaign[] @relation("CampaignCreator")
+  approvedCampaigns BroadcastCampaign[] @relation("CampaignApprover")
+
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([roleId, isActive])
+  @@index([businessUnitId])
+  @@map("users")
+}
+
+model Role {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique @db.VarChar(50)
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(255)
+  isSystem    Boolean @default(false) @map("is_system")
+
+  users       User[]
+  permissions RolePermission[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique @db.VarChar(100)
+  name        String  @db.VarChar(150)
+  module      String  @db.VarChar(50)
+  description String? @db.VarChar(255)
+
+  roles RolePermission[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  refreshTokenHash String    @unique @map("refresh_token_hash")
+  ipAddress        String?   @map("ip_address") @db.VarChar(45)
+  userAgent        String?   @map("user_agent") @db.Text
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  lastUsedAt       DateTime? @map("last_used_at") @db.Timestamptz(3)
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ==================================================
+// MASTER DATA
+// ==================================================
+
+model BusinessUnit {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique @db.VarChar(50)
+  name        String  @db.VarChar(150)
+  description String? @db.Text
+  isActive    Boolean @default(true) @map("is_active")
+
+  users   User[]
+  tickets Ticket[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("business_units")
+}
+
+model System {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique @db.VarChar(50)
+  name        String  @db.VarChar(150)
+  description String? @db.Text
+  isActive    Boolean @default(true) @map("is_active")
+
+  tickets      Ticket[]
+  maintenances MaintenanceSchedule[]
+  projects     Project[]
+  documents    Document[]
+  contacts     ContactSystem[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("systems")
+}
+
+model TicketCategory {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique @db.VarChar(50)
+  name        String  @db.VarChar(100)
+  description String? @db.VarChar(255)
+  isActive    Boolean @default(true) @map("is_active")
+
+  tickets Ticket[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("ticket_categories")
+}
+
+// ==================================================
+// SERVICE DESK
+// ==================================================
+
+model Ticket {
+  id           String @id @default(uuid()) @db.Uuid
+  ticketNumber String @unique @map("ticket_number") @db.VarChar(50)
+
+  title       String @db.VarChar(150)
+  description String @db.Text
+
+  status   TicketStatus   @default(OPEN)
+  priority TicketPriority @default(UNREVIEWED)
+  impact   TicketImpact
+
+  reporterType     ReporterType @map("reporter_type")
+  reporterName     String       @map("reporter_name") @db.VarChar(150)
+  reporterPhone    String?      @map("reporter_phone") @db.VarChar(20)
+  reporterEmail    String?      @map("reporter_email") @db.VarChar(254)
+  reporterIdentity String?      @map("reporter_identity") @db.VarChar(50)
+  organizationName String?      @map("organization_name") @db.VarChar(150)
+
+  affectedModule  String? @map("affected_module") @db.VarChar(150)
+  otherSystemName String? @map("other_system_name") @db.VarChar(150)
+  device          String? @db.VarChar(100)
+
+  whatsappConsent Boolean @default(false) @map("whatsapp_consent")
+
+  occurredAt DateTime  @map("occurred_at") @db.Timestamptz(3)
+  resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
+  closedAt   DateTime? @map("closed_at") @db.Timestamptz(3)
+
+  reporterId     String  @map("reporter_id") @db.Uuid
+  assigneeId     String? @map("assignee_id") @db.Uuid
+  businessUnitId String? @map("business_unit_id") @db.Uuid
+  systemId       String  @map("system_id") @db.Uuid
+  categoryId     String  @map("category_id") @db.Uuid
+
+  reporter User @relation("TicketReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+
+  assignee User? @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+
+  businessUnit BusinessUnit? @relation(fields: [businessUnitId], references: [id], onDelete: Restrict)
+
+  system   System         @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  category TicketCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  assignments     TicketAssignment[]
+  replies         TicketReply[]
+  statusHistories TicketStatusHistory[]
+  attachments     TicketAttachment[]
+  notifications   Notification[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([reporterId, createdAt])
+  @@index([assigneeId, status])
+  @@index([status, priority, createdAt])
+  @@index([systemId, status])
+  @@index([businessUnitId])
+  @@index([categoryId])
+  @@map("tickets")
+}
+
+model TicketAssignment {
+  id String @id @default(uuid()) @db.Uuid
+
+  ticketId           String  @map("ticket_id") @db.Uuid
+  previousAssigneeId String? @map("previous_assignee_id") @db.Uuid
+  newAssigneeId      String? @map("new_assignee_id") @db.Uuid
+  assignedById       String  @map("assigned_by_id") @db.Uuid
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  previousAssignee User? @relation("PreviousAssignee", fields: [previousAssigneeId], references: [id], onDelete: Restrict)
+
+  newAssignee User? @relation("NewAssignee", fields: [newAssigneeId], references: [id], onDelete: Restrict)
+
+  assignedBy User @relation("AssignmentActor", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  note String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ticketId, createdAt])
+  @@index([previousAssigneeId])
+  @@index([newAssigneeId])
+  @@index([assignedById])
+  @@map("ticket_assignments")
+}
+
+model TicketReply {
+  id      String @id @default(uuid()) @db.Uuid
+  message String @db.Text
+
+  isInternal Boolean @default(false) @map("is_internal")
+
+  ticketId String @map("ticket_id") @db.Uuid
+  authorId String @map("author_id") @db.Uuid
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ticketId, createdAt])
+  @@index([authorId])
+  @@map("ticket_replies")
+}
+
+model TicketStatusHistory {
+  id String @id @default(uuid()) @db.Uuid
+
+  previousStatus TicketStatus? @map("previous_status")
+  newStatus      TicketStatus  @map("new_status")
+  note           String?       @db.Text
+
+  ticketId    String @map("ticket_id") @db.Uuid
+  changedById String @map("changed_by_id") @db.Uuid
+
+  ticket    Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  changedBy User   @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ticketId, createdAt])
+  @@index([changedById])
+  @@map("ticket_status_histories")
+}
+
+model TicketAttachment {
+  id String @id @default(uuid()) @db.Uuid
+
+  originalName String @map("original_name") @db.VarChar(255)
+  storageKey   String @unique @map("storage_key") @db.VarChar(500)
+  mimeType     String @map("mime_type") @db.VarChar(100)
+  sizeBytes    Int    @map("size_bytes")
+
+  ticketId     String @map("ticket_id") @db.Uuid
+  uploadedById String @map("uploaded_by_id") @db.Uuid
+
+  ticket     Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  uploadedBy User   @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ticketId])
+  @@index([uploadedById])
+  @@map("ticket_attachments")
+}
+
+// ==================================================
+// MAINTENANCE MANAGEMENT
+// ==================================================
+
+model MaintenanceSchedule {
+  id                String @id @default(uuid()) @db.Uuid
+  maintenanceNumber String @unique @map("maintenance_number") @db.VarChar(50)
+
+  title       String @db.VarChar(150)
+  description String @db.Text
+  impact      String @db.Text
+
+  type     MaintenanceType
+  audience MaintenanceAudience
+  status   MaintenanceStatus   @default(DRAFT)
+
+  scheduledStartAt DateTime  @map("scheduled_start_at") @db.Timestamptz(3)
+  scheduledEndAt   DateTime  @map("scheduled_end_at") @db.Timestamptz(3)
+  actualStartAt    DateTime? @map("actual_start_at") @db.Timestamptz(3)
+  actualEndAt      DateTime? @map("actual_end_at") @db.Timestamptz(3)
+
+  systemId     String  @map("system_id") @db.Uuid
+  createdById  String  @map("created_by_id") @db.Uuid
+  assignedToId String? @map("assigned_to_id") @db.Uuid
+
+  system System @relation(fields: [systemId], references: [id], onDelete: Restrict)
+
+  createdBy User @relation("MaintenanceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  assignedTo User? @relation("MaintenanceAssignee", fields: [assignedToId], references: [id], onDelete: Restrict)
+
+  approvals       MaintenanceApproval[]
+  statusHistories MaintenanceStatusHistory[]
+  campaigns       BroadcastCampaign[]
+  notifications   Notification[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, scheduledStartAt])
+  @@index([systemId, scheduledStartAt])
+  @@index([createdById])
+  @@index([assignedToId])
+  @@map("maintenance_schedules")
+}
+
+model MaintenanceApproval {
+  id       String           @id @default(uuid()) @db.Uuid
+  decision ApprovalDecision
+  note     String?          @db.Text
+
+  maintenanceId String @map("maintenance_id") @db.Uuid
+  approverId    String @map("approver_id") @db.Uuid
+
+  maintenance MaintenanceSchedule @relation(fields: [maintenanceId], references: [id], onDelete: Restrict)
+
+  approver User @relation(fields: [approverId], references: [id], onDelete: Restrict)
+
+  decidedAt DateTime @default(now()) @map("decided_at") @db.Timestamptz(3)
+
+  @@index([maintenanceId, decidedAt])
+  @@index([approverId])
+  @@map("maintenance_approvals")
+}
+
+model MaintenanceStatusHistory {
+  id String @id @default(uuid()) @db.Uuid
+
+  previousStatus MaintenanceStatus? @map("previous_status")
+  newStatus      MaintenanceStatus  @map("new_status")
+  note           String?            @db.Text
+
+  maintenanceId String @map("maintenance_id") @db.Uuid
+  changedById   String @map("changed_by_id") @db.Uuid
+
+  maintenance MaintenanceSchedule @relation(fields: [maintenanceId], references: [id], onDelete: Restrict)
+
+  changedBy User @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([maintenanceId, createdAt])
+  @@index([changedById])
+  @@map("maintenance_status_histories")
+}
+
+// ==================================================
+// PROJECT MANAGEMENT
+// ==================================================
+
+model Project {
+  id            String @id @default(uuid()) @db.Uuid
+  projectNumber String @unique @map("project_number") @db.VarChar(50)
+
+  name        String @db.VarChar(150)
+  description String @db.Text
+
+  status   ProjectStatus @default(PLANNED)
+  progress Int           @default(0)
+  nextStep String?       @map("next_step") @db.Text
+
+  startedAt   DateTime? @map("started_at") @db.Timestamptz(3)
+  targetEndAt DateTime? @map("target_end_at") @db.Timestamptz(3)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+
+  ownerId  String  @map("owner_id") @db.Uuid
+  systemId String? @map("system_id") @db.Uuid
+
+  owner  User    @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  system System? @relation(fields: [systemId], references: [id], onDelete: Restrict)
+
+  updates   ProjectUpdate[]
+  documents Document[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([ownerId, status])
+  @@index([systemId])
+  @@index([status, createdAt])
+  @@map("projects")
+}
+
+model ProjectUpdate {
+  id String @id @default(uuid()) @db.Uuid
+
+  description String        @db.Text
+  progress    Int
+  status      ProjectStatus
+  nextStep    String?       @map("next_step") @db.Text
+
+  projectId String @map("project_id") @db.Uuid
+  authorId  String @map("author_id") @db.Uuid
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([projectId, createdAt])
+  @@index([authorId])
+  @@map("project_updates")
+}
+
+// ==================================================
+// DOCUMENTATION & KNOWLEDGE BASE
+// ==================================================
+
+model Document {
+  id    String @id @default(uuid()) @db.Uuid
+  title String @db.VarChar(150)
+  slug  String @unique @db.VarChar(200)
+
+  type       DocumentType
+  visibility DocumentVisibility @default(IT_ONLY)
+  isActive   Boolean            @default(true) @map("is_active")
+
+  systemId    String? @map("system_id") @db.Uuid
+  projectId   String? @map("project_id") @db.Uuid
+  createdById String  @map("created_by_id") @db.Uuid
+
+  system    System? @relation(fields: [systemId], references: [id], onDelete: Restrict)
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdBy User    @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  versions DocumentVersion[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([type, visibility, isActive])
+  @@index([systemId])
+  @@index([projectId])
+  @@index([createdById])
+  @@map("documents")
+}
+
+model DocumentVersion {
+  id      String @id @default(uuid()) @db.Uuid
+  version String @db.VarChar(30)
+  content String @db.Text
+
+  status DocumentStatus @default(DRAFT)
+
+  changeSummary String?   @map("change_summary") @db.Text
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz(3)
+
+  documentId    String  @map("document_id") @db.Uuid
+  createdById   String  @map("created_by_id") @db.Uuid
+  publishedById String? @map("published_by_id") @db.Uuid
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  createdBy User @relation("DocumentVersionCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  publishedBy User? @relation("DocumentVersionPublisher", fields: [publishedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([documentId, version])
+  @@index([documentId, status])
+  @@index([createdById])
+  @@index([publishedById])
+  @@map("document_versions")
+}
+
+// ==================================================
+// COMMUNICATION & NOTIFICATION
+// ==================================================
+
+model Contact {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String      @db.VarChar(150)
+  phoneNumber String      @unique @map("phone_number") @db.VarChar(20)
+  type        ContactType
+
+  organization String? @db.VarChar(150)
+  isActive     Boolean @default(true) @map("is_active")
+
+  whatsappConsent Boolean   @default(false) @map("whatsapp_consent")
+  consentedAt     DateTime? @map("consented_at") @db.Timestamptz(3)
+  optedOutAt      DateTime? @map("opted_out_at") @db.Timestamptz(3)
+
+  userId String? @unique @map("user_id") @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  systems    ContactSystem[]
+  recipients BroadcastRecipient[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([type, isActive, whatsappConsent])
+  @@map("contacts")
+}
+
+model ContactSystem {
+  contactId String @map("contact_id") @db.Uuid
+  systemId  String @map("system_id") @db.Uuid
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  system  System  @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([contactId, systemId])
+  @@index([systemId])
+  @@map("contact_systems")
+}
+
+model MessageTemplate {
+  id   String @id @default(uuid()) @db.Uuid
+  code String @unique @db.VarChar(50)
+  name String @db.VarChar(150)
+
+  body String @db.Text
+
+  providerTemplateName String? @map("provider_template_name") @db.VarChar(150)
+  languageCode         String  @default("id") @map("language_code") @db.VarChar(20)
+  isActive             Boolean @default(true) @map("is_active")
+
+  createdById String @map("created_by_id") @db.Uuid
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  campaigns BroadcastCampaign[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([createdById])
+  @@map("message_templates")
+}
+
+model BroadcastCampaign {
+  id             String @id @default(uuid()) @db.Uuid
+  campaignNumber String @unique @map("campaign_number") @db.VarChar(50)
+
+  title   String @db.VarChar(150)
+  message String @db.Text
+
+  status BroadcastStatus @default(DRAFT)
+  event  MaintenanceStatus
+
+  providerTemplateName String? @map("provider_template_name") @db.VarChar(150)
+  languageCode         String  @default("id") @map("language_code") @db.VarChar(20)
+
+  approvedAt  DateTime? @map("approved_at") @db.Timestamptz(3)
+  startedAt   DateTime? @map("started_at") @db.Timestamptz(3)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+
+  maintenanceId String @map("maintenance_id") @db.Uuid
+  templateId    String @map("template_id") @db.Uuid
+  createdById   String @map("created_by_id") @db.Uuid
+  approvedById  String? @map("approved_by_id") @db.Uuid
+
+  maintenance MaintenanceSchedule @relation(fields: [maintenanceId], references: [id], onDelete: Restrict)
+
+  template MessageTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+
+  createdBy User @relation("CampaignCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  approvedBy User? @relation("CampaignApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  recipients BroadcastRecipient[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([maintenanceId, event])
+  @@index([status, createdAt])
+  @@index([templateId])
+  @@index([createdById])
+  @@index([approvedById])
+  @@map("broadcast_campaigns")
+}
+
+model BroadcastRecipient {
+  id String @id @default(uuid()) @db.Uuid
+
+  recipientName String @map("recipient_name") @db.VarChar(150)
+  phoneNumber   String @map("phone_number") @db.VarChar(20)
+  message       String @db.Text
+
+  status DeliveryStatus @default(PENDING)
+
+  providerMessageId String? @unique @map("provider_message_id") @db.VarChar(255)
+  failureReason     String? @map("failure_reason") @db.Text
+  attemptCount      Int     @default(0) @map("attempt_count")
+
+  sentAt      DateTime? @map("sent_at") @db.Timestamptz(3)
+  deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(3)
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+
+  campaignId String @map("campaign_id") @db.Uuid
+  contactId  String @map("contact_id") @db.Uuid
+
+  campaign BroadcastCampaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+
+  deliveryLogs MessageDeliveryLog[]
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([campaignId, contactId])
+  @@unique([campaignId, phoneNumber])
+  @@index([campaignId, status])
+  @@index([contactId])
+  @@map("broadcast_recipients")
+}
+
+model MessageDeliveryLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  status DeliveryStatus
+
+  providerMessageId String? @map("provider_message_id") @db.VarChar(255)
+  providerEventKey  String? @unique @map("provider_event_key") @db.VarChar(255)
+  errorCode         String? @map("error_code") @db.VarChar(100)
+  errorMessage      String? @map("error_message") @db.Text
+
+  recipientId String @map("recipient_id") @db.Uuid
+  recipient   BroadcastRecipient @relation(fields: [recipientId], references: [id], onDelete: Restrict)
+
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([recipientId, createdAt])
+  @@index([providerMessageId])
+  @@map("message_delivery_logs")
+}
+
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+
+  type    NotificationType
+  title   String           @db.VarChar(150)
+  message String           @db.Text
+
+  readAt DateTime? @map("read_at") @db.Timestamptz(3)
+
+  userId        String  @map("user_id") @db.Uuid
+  ticketId      String? @map("ticket_id") @db.Uuid
+  maintenanceId String? @map("maintenance_id") @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  ticket Ticket? @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  maintenance MaintenanceSchedule? @relation(fields: [maintenanceId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId, readAt, createdAt])
+  @@index([ticketId])
+  @@index([maintenanceId])
+  @@map("notifications")
+}
+
+// ==================================================
+// AUDIT LOG
+// ==================================================
+
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  action       String  @db.VarChar(100)
+  resourceType String  @map("resource_type") @db.VarChar(100)
+  resourceId   String? @map("resource_id") @db.VarChar(100)
+
+  beforeData Json? @map("before_data")
+  afterData  Json? @map("after_data")
+
+  ipAddress String? @map("ip_address") @db.VarChar(45)
+  userAgent String? @map("user_agent") @db.Text
+  requestId String? @map("request_id") @db.VarChar(100)
+
+  actorId String? @map("actor_id") @db.Uuid
+  actor   User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([actorId, createdAt])
+  @@index([resourceType, resourceId, createdAt])
+  @@index([action, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
